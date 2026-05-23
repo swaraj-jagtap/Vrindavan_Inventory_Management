@@ -25,7 +25,6 @@ const getCareInfo = (cat: string) => {
   const k = cat?.toLowerCase() || '';
   if (k === 'indoor')       return { water: '💧 Low',    sun: '🌤 Indirect' };
   if (k === 'outdoor')      return { water: '💧💧 High', sun: '☀️ Full Sun'  };
-  if (k === 'pots')         return { water: '💧 Medium', sun: '🌤 Partial'   };
   return null; // no care icons for non-plant items
 };
 
@@ -55,12 +54,14 @@ export default function PriceLabel({ product }: PriceLabelProps) {
   const handlePrint = async () => {
     if (!product) return;
 
+    const isPlant = ['indoor', 'outdoor'].includes(product.category?.toLowerCase() || '');
+
     let barcodeImgSrc = '';
     if (product.sku) {
       const tmp = document.createElement('canvas');
       try {
         JsBarcode(tmp, product.sku, {
-          format: 'CODE128', lineColor: '#000', width: 1.5, height: 22,
+          format: 'CODE128', lineColor: '#000', width: 1, height: isPlant ? 12 : 25,
           displayValue: false, margin: 0,
         });
         barcodeImgSrc = tmp.toDataURL('image/png');
@@ -69,14 +70,54 @@ export default function PriceLabel({ product }: PriceLabelProps) {
 
     const siteUrl = 'https://www.vrindavangardens.in/';
     const catCfg = getCategoryCfg(product.category || '');
-    const care   = getCareInfo(product.category || '');
+    
+    // Pure black SVG helper functions for high-contrast thermal printing
+    const getCategorySvgPrint = (cat: string) => {
+      const k = cat?.toLowerCase() || '';
+      const stroke = `stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"`;
+      const style = `style="display:inline-block; vertical-align:middle; margin-right:0.6mm; width:7pt; height:7pt;"`;
+      
+      if (k === 'indoor') {
+        return `<svg viewBox="0 0 24 24" fill="none" ${stroke} ${style}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+      }
+      if (k === 'outdoor') {
+        return `<svg viewBox="0 0 24 24" fill="none" ${stroke} ${style}><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
+      }
+      if (k === 'pots') {
+        return `<svg viewBox="0 0 24 24" fill="none" ${stroke} ${style}><path d="M5 3h14l-2 14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L5 3z"/><path d="M3 3h18"/></svg>`;
+      }
+      if (k === 'spray' || k === 'watering can') {
+        return `<svg viewBox="0 0 24 24" fill="none" ${stroke} ${style}><path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/></svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" ${stroke} ${style}><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 9.8a7 7 0 0 1-10 8.2z"/><path d="M9 22v-4h4"/></svg>`;
+    };
+
+    const getWaterSvgPrint = () => {
+      const stroke = `stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"`;
+      const style = `style="display:inline-block; vertical-align:middle; margin-right:0.6mm; width:7pt; height:7pt;"`;
+      return `<svg viewBox="0 0 24 24" fill="none" ${stroke} ${style}><path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/></svg>`;
+    };
+
+    const getSunSvgPrint = () => {
+      const stroke = `stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"`;
+      const style = `style="display:inline-block; vertical-align:middle; margin-right:0.6mm; width:7pt; height:7pt;"`;
+      return `<svg viewBox="0 0 24 24" fill="none" ${stroke} ${style}><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>`;
+    };
+
+    const getCareInfoPrint = (cat: string) => {
+      const k = cat?.toLowerCase() || '';
+      if (k === 'indoor')       return { water: `${getWaterSvgPrint()} Low`,    sun: `${getSunSvgPrint()} Indirect` };
+      if (k === 'outdoor')      return { water: `${getWaterSvgPrint()} High`,   sun: `${getSunSvgPrint()} Full`  };
+      return null;
+    };
+    const carePrint = getCareInfoPrint(product.category || '');
 
     const html = `
       <html><head><title>Label</title>
       <style>
         @page { size: 2in 1in; margin: 0; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { width:2in; height:1in; font-family: Arial, sans-serif; overflow:hidden; background:white; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        body { width:2in; height:1in; font-family: Arial, sans-serif; overflow:hidden; background:white; color:black; }
         .label {
           width: 2in; height: 1in;
           display: flex; flex-direction: row;
@@ -84,22 +125,29 @@ export default function PriceLabel({ product }: PriceLabelProps) {
         }
         /* MAIN — product info */
         .main {
-          flex: 1; padding: 1.2mm 1.5mm;
+          flex: 1; padding: 0.8mm 1.2mm;
           display: flex; flex-direction: column; justify-content: space-between;
           overflow: hidden;
         }
-        .store { font-size: 5pt; font-weight:900; text-transform:uppercase; letter-spacing:0.3px; color:#166534; }
+        .store { font-size: 5pt; font-weight:900; text-transform:uppercase; letter-spacing:0.1px; line-height:1; color:#000; white-space: nowrap; }
         .cat-badge {
-          display:inline-block; font-size:5pt; font-weight:700;
-          padding: 0.3mm 1.5mm; border-radius: 99px;
-          background:${catCfg.bg}; color:${catCfg.color}; margin-top:0.5mm;
+          display: inline-flex; align-items: center;
+          font-size: 5pt; font-weight: 800;
+          color: #000; margin-top: 1mm;
+          text-transform: uppercase;
         }
-        .product-name { font-size:9pt; font-weight:900; line-height:1.1; color:#000; margin-top:0.5mm; }
-        .mrp { font-size:11pt; font-weight:900; color:#000; letter-spacing:-0.5px; }
-        .care { display:flex; gap:2mm; margin-top:0.5mm; }
-        .care span { font-size:5pt; background:#f1f5f9; padding:0.3mm 1mm; border-radius:99px; color:#334155; }
-        .barcode-wrap { margin-top: auto; }
-        .barcode-wrap img { max-width:100%; height:auto; }
+        .product-name { 
+          font-size: ${isPlant ? '7.5pt' : '9.5pt'}; font-weight:900; line-height:1.1; color:#000; margin-top: ${isPlant ? '0.2mm' : '0.8mm'};
+          display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .mrp { font-size: ${isPlant ? '9.5pt' : '12pt'}; font-weight:900; color:#000; letter-spacing:-0.5px; margin-top: ${isPlant ? '0.2mm' : '0.8mm'}; line-height:1; }
+        .care { display:flex; gap:3.5mm; margin-top:0.3mm; }
+        .care span { 
+          display: inline-flex; align-items: center;
+          font-size: 4.8pt; font-weight: 700; color:#000; line-height:1; 
+        }
+        .barcode-wrap { margin-top: auto; text-align: left; }
+        .barcode-wrap img { max-width:100%; height:auto; display:block; }
         /* RIGHT — QR block */
         .right {
           width: 18mm; flex-shrink:0;
@@ -108,17 +156,17 @@ export default function PriceLabel({ product }: PriceLabelProps) {
         }
         .right img { width:15mm; height:15mm; }
         .right p { font-size:4pt; color:#aaa; text-align:center; }
-        .sku { font-size:5pt; color:#888; text-align:center; margin-top:0.5mm; }
+        .sku { font-size:4pt; color:#666; text-align:center; margin-top:0.3mm; line-height:1; }
       </style></head>
       <body>
       <div class="label">
         <div class="main">
           <div>
             <div class="store">Vrindavan Garden Center</div>
-            <div class="cat-badge">${catCfg.emoji} ${product.category || 'General'}</div>
+            ${['indoor', 'outdoor'].includes(product.category?.toLowerCase() || '') ? `<div class="cat-badge">${getCategorySvgPrint(product.category)} ${product.category}</div>` : ''}
             <div class="product-name">${product.name}</div>
             <div class="mrp">₹${product.price}</div>
-            ${care ? `<div class="care"><span>${care.water}</span><span>${care.sun}</span></div>` : ''}
+            ${carePrint ? `<div class="care"><span>${carePrint.water}</span><span>${carePrint.sun}</span></div>` : ''}
           </div>
           <div class="barcode-wrap">
             ${barcodeImgSrc ? `<img src="${barcodeImgSrc}" />` : ''}
@@ -162,19 +210,21 @@ export default function PriceLabel({ product }: PriceLabelProps) {
         {/* Main content */}
         <div className="flex flex-col justify-between flex-1 p-3 overflow-hidden">
           <div>
-            <p className="font-black uppercase tracking-wide" style={{ fontSize: '9px', color: '#166534' }}>
+            <p className="font-black uppercase tracking-wide whitespace-nowrap" style={{ fontSize: '8px', color: '#166534' }}>
               Vrindavan Garden Center
             </p>
-            <span
-              className="inline-block font-bold rounded-full px-2 py-0.5 mt-1"
-              style={{ fontSize: '8px', background: catCfg.bg, color: catCfg.color }}
-            >
-              {catCfg.emoji} {product.category || 'General'}
-            </span>
-            <p className="font-black leading-tight mt-1" style={{ fontSize: '16px' }}>
+            {['indoor', 'outdoor'].includes(product.category?.toLowerCase() || '') && (
+              <span
+                className="inline-block font-bold rounded-full px-2 py-0.5 mt-1"
+                style={{ fontSize: '8px', background: catCfg.bg, color: catCfg.color }}
+              >
+                {catCfg.emoji} {product.category}
+              </span>
+            )}
+            <p className="font-black leading-tight mt-1 line-clamp-2" style={{ fontSize: '14px' }}>
               {product.name}
             </p>
-            <p className="font-black" style={{ fontSize: '18px', letterSpacing: '-0.5px' }}>
+            <p className="font-black" style={{ fontSize: '16px', letterSpacing: '-0.5px' }}>
               ₹{product.price}
             </p>
             {care && (
