@@ -1,17 +1,18 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { BarChart2, Package, ShoppingCart, Users, Wallet, TrendingDown, FileText, Settings, X, Menu } from 'lucide-react';
+import { BarChart2, Package, ShoppingCart, Users, Wallet, TrendingDown, FileText, Settings, X, Menu, Globe } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 
 const navItems = [
-  { name: 'Dashboard',  icon: BarChart2,    href: '/'          },
-  { name: 'Inventory',  icon: Package,      href: '/inventory' },
-  { name: 'Billing',    icon: ShoppingCart, href: '/billing'   },
-  { name: 'Parties',    icon: Users,        href: '/parties'   },
-  { name: 'Ledger',     icon: Wallet,       href: '/ledger'    },
-  { name: 'Expenses',   icon: TrendingDown, href: '/expenses'  },
-  { name: 'Reports',    icon: FileText,     href: '/reports'   },
+  { name: 'Dashboard',    icon: BarChart2,    href: '/'          },
+  { name: 'Inventory',    icon: Package,      href: '/inventory' },
+  { name: 'Billing',      icon: ShoppingCart, href: '/billing'   },
+  { name: 'Parties',      icon: Users,        href: '/parties'   },
+  { name: 'Ledger',       icon: Wallet,       href: '/ledger'    },
+  { name: 'Expenses',     icon: TrendingDown, href: '/expenses'  },
+  { name: 'Reports',      icon: FileText,     href: '/reports'   },
+  { name: 'Online Store', icon: Globe,        href: '/ecommerce' },
 ];
 
 interface SidebarProps {

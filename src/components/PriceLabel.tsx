@@ -122,6 +122,7 @@ export default function PriceLabel({ product }: PriceLabelProps) {
           width: 2in; height: 1in;
           display: flex; flex-direction: row;
           border: 0.3mm solid #ccc;
+          padding-left: 4mm;
         }
         /* MAIN — product info */
         .main {
@@ -129,7 +130,7 @@ export default function PriceLabel({ product }: PriceLabelProps) {
           display: flex; flex-direction: column; justify-content: space-between;
           overflow: hidden;
         }
-        .store { font-size: 5pt; font-weight:900; text-transform:uppercase; letter-spacing:0.1px; line-height:1; color:#000; white-space: nowrap; }
+        .store { font-size: 6.5pt; font-weight:900; font-style: italic; text-transform:uppercase; letter-spacing:0.1px; line-height:1; color:#000; white-space: nowrap; }
         .cat-badge {
           display: inline-flex; align-items: center;
           font-size: 5pt; font-weight: 800;
@@ -137,10 +138,10 @@ export default function PriceLabel({ product }: PriceLabelProps) {
           text-transform: uppercase;
         }
         .product-name { 
-          font-size: ${isPlant ? '7.5pt' : '9.5pt'}; font-weight:900; line-height:1.1; color:#000; margin-top: ${isPlant ? '0.2mm' : '0.8mm'};
+          font-size: ${isPlant ? '8.5pt' : '11.5pt'}; font-weight:900; font-style: italic; line-height:1.1; color:#000; margin-top: ${isPlant ? '0.2mm' : '0.8mm'};
           display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         }
-        .mrp { font-size: ${isPlant ? '9.5pt' : '12pt'}; font-weight:900; color:#000; letter-spacing:-0.5px; margin-top: ${isPlant ? '0.2mm' : '0.8mm'}; line-height:1; }
+        .mrp { font-size: ${isPlant ? '11pt' : '14.5pt'}; font-weight:900; color:#000; letter-spacing:-0.5px; margin-top: ${isPlant ? '0.2mm' : '0.8mm'}; line-height:1; }
         .care { display:flex; gap:3.5mm; margin-top:0.3mm; }
         .care span { 
           display: inline-flex; align-items: center;
@@ -204,13 +205,13 @@ export default function PriceLabel({ product }: PriceLabelProps) {
       {/* ── 2×1 Preview (scaled up 2× for readability) ── */}
       <div
         className="bg-white border border-gray-300 shadow-lg flex flex-row overflow-hidden"
-        style={{ width: '384px', height: '192px', borderRadius: '6px' }}
+        style={{ width: '384px', height: '192px', borderRadius: '6px', paddingLeft: '32px' }}
       >
 
         {/* Main content */}
         <div className="flex flex-col justify-between flex-1 p-3 overflow-hidden">
           <div>
-            <p className="font-black uppercase tracking-wide whitespace-nowrap" style={{ fontSize: '8px', color: '#166534' }}>
+            <p className="font-black uppercase tracking-wide whitespace-nowrap italic" style={{ fontSize: '11px', color: '#166534' }}>
               Vrindavan Garden Center
             </p>
             {['indoor', 'outdoor'].includes(product.category?.toLowerCase() || '') && (
@@ -221,10 +222,10 @@ export default function PriceLabel({ product }: PriceLabelProps) {
                 {catCfg.emoji} {product.category}
               </span>
             )}
-            <p className="font-black leading-tight mt-1 line-clamp-2" style={{ fontSize: '14px' }}>
+            <p className="font-black leading-tight mt-1 line-clamp-2 italic" style={{ fontSize: '18px' }}>
               {product.name}
             </p>
-            <p className="font-black" style={{ fontSize: '16px', letterSpacing: '-0.5px' }}>
+            <p className="font-black" style={{ fontSize: '20px', letterSpacing: '-0.5px' }}>
               ₹{product.price}
             </p>
             {care && (
